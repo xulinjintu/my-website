@@ -1,11 +1,414 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Lin's Website</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lin</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --bg-soft: rgba(255, 255, 255, 0.04);
+      --text: #f3f4f6;
+      --muted: #b8bec9;
+      --line: rgba(255, 255, 255, 0.12);
+      --accent: #d9e7ff;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+        Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1a2030 0%, #0f1115 45%, #0b0d11 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+    }
+
+    canvas#stars {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.75;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      padding: 24px 24px 0;
+    }
+
+    .lang-toggle {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .lang-toggle:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-1px);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px 64px;
+    }
+
+    .card {
+      width: min(760px, 100%);
+      padding: 40px 28px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: rgba(12, 14, 19, 0.55);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .name {
+      margin: 0 0 10px;
+      font-size: clamp(40px, 9vw, 72px);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      cursor: default;
+      display: inline-block;
+    }
+
+    .tagline {
+      margin: 0 0 22px;
+      color: var(--accent);
+      font-size: clamp(16px, 2.8vw, 20px);
+      line-height: 1.5;
+      min-height: 2.8em;
+    }
+
+    .divider {
+      width: 72px;
+      height: 1px;
+      background: var(--line);
+      margin: 24px 0 24px;
+    }
+
+    .poem {
+      color: var(--text);
+      font-size: clamp(18px, 3.1vw, 22px);
+      line-height: 1.95;
+      white-space: pre-line;
+      margin: 0;
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .random-line-label {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .random-line {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      min-height: 1.7em;
+    }
+
+    .hint {
+      margin-top: 14px;
+      color: rgba(255, 255, 255, 0.34);
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .easter-egg {
+      margin-top: 14px;
+      color: #ffdca8;
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: 0.25s ease;
+      min-height: 1.4em;
+    }
+
+    .easter-egg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 0.6ch;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        padding: 30px 20px;
+        border-radius: 22px;
+      }
+
+      .topbar {
+        padding: 18px 18px 0;
+      }
+
+      main {
+        padding: 20px 14px 40px;
+      }
+
+      .poem {
+        line-height: 1.85;
+      }
+    }
+  </style>
 </head>
 <body>
-  <h1>Hi, I'm Lin </h1>
-  <p>Software Engineer @ LinkedIn</p>
-  <p>Interested in AI, Infra, and Meaningful Work</p>
+  <canvas id="stars"></canvas>
+
+  <div class="page">
+    <div class="topbar">
+      <button class="lang-toggle" id="langToggle">中文</button>
+    </div>
+
+    <main>
+      <section class="card">
+        <h1 class="name" id="name">Lin</h1>
+        <p class="tagline" id="tagline"><span id="typed"></span><span class="cursor">|</span></p>
+
+        <div class="divider"></div>
+
+        <p class="poem" id="poem"></p>
+
+        <div class="footer">
+          <div class="random-line-label" id="randomLabel">A small thought</div>
+          <div class="random-line" id="randomLine"></div>
+        </div>
+
+        <div class="hint" id="hint">P.S. Try clicking my name a few times.</div>
+        <div class="easter-egg" id="easterEgg"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const content = {
+      en: {
+        toggle: "中文",
+        tagline: "Engineer by trade, professional googler by survival, still trying to debug life with a sense of humor.",
+        poem: `I write code
+for a living—
+which mostly means
+I google things
+professionally.
+
+Sometimes things work.
+Sometimes they don’t.
+Most of the time
+I’m just negotiating
+with reality.
+
+I tell myself
+I’m building systems,
+but really
+I’m trying to understand
+how anything holds together at all—
+people included.
+
+So this little corner
+is part notebook,
+part smile,
+part ongoing experiment.`,
+        randomLabel: "A small thought",
+        randomLines: [
+          "Still debugging life, but the logs are getting more interesting.",
+          "Trying to build things that understand people, not just inputs.",
+          "Some bugs are technical. Some are philosophical.",
+          "Curiosity and confusion have been excellent travel companions.",
+          "I like thoughtful systems, quiet roads, and questions with no rush to answer."
+        ],
+        hint: "P.S. Try clicking my name a few times.",
+        egg: "You found the hidden mode: optimism with minor runtime issues."
+      },
+      zh: {
+        toggle: "EN",
+        tagline: "职业上写代码，生存上靠搜索，偶尔用一点幽默感继续调试人生。",
+        poem: `我以写代码为生——
+换句话说，
+就是把“查资料”
+这件事
+做成了一份职业。
+
+有时候能跑通，
+有时候跑不通，
+大多数时候
+是在和现实
+进行友好协商。
+
+我说自己在构建系统，
+但其实
+我更像是在试着理解——
+为什么很多东西
+居然还能勉强运转，
+人也一样。
+
+所以这个小角落，
+有一点笔记，
+有一点笑意，
+也有一点
+还在继续的实验。`,
+        randomLabel: "一小句念头",
+        randomLines: [
+          "今天也在调试人生，只是日志比昨天更有意思了一点。",
+          "想做一些不仅能处理输入，也能理解人的东西。",
+          "有些 bug 是技术问题，有些是哲学问题。",
+          "好奇和困惑，常常是很好的同行者。",
+          "我喜欢有想法的系统、安静的路，还有不急着求解的问题。"
+        ],
+        hint: "附注：试着多点几下我的名字。",
+        egg: "你发现了隐藏模式：乐观运行中，偶尔仍有小概率报错。"
+      }
+    };
+
+    let currentLang = "en";
+    let clickCount = 0;
+    const clickThreshold = 5;
+
+    const langToggle = document.getElementById("langToggle");
+    const typed = document.getElementById("typed");
+    const poem = document.getElementById("poem");
+    const randomLine = document.getElementById("randomLine");
+    const randomLabel = document.getElementById("randomLabel");
+    const hint = document.getElementById("hint");
+    const easterEgg = document.getElementById("easterEgg");
+    const name = document.getElementById("name");
+
+    function typeText(text, element, speed = 32) {
+      element.textContent = "";
+      let i = 0;
+      const timer = setInterval(() => {
+        element.textContent += text.charAt(i);
+        i += 1;
+        if (i >= text.length) clearInterval(timer);
+      }, speed);
+    }
+
+    function setRandomLine() {
+      const lines = content[currentLang].randomLines;
+      const line = lines[Math.floor(Math.random() * lines.length)];
+      randomLine.textContent = line;
+    }
+
+    function render() {
+      const data = content[currentLang];
+      langToggle.textContent = data.toggle;
+      poem.textContent = data.poem;
+      randomLabel.textContent = data.randomLabel;
+      hint.textContent = data.hint;
+      easterEgg.classList.remove("show");
+      easterEgg.textContent = "";
+      clickCount = 0;
+      typeText(data.tagline, typed, 26);
+      setRandomLine();
+      document.documentElement.lang = currentLang === "en" ? "en" : "zh-CN";
+    }
+
+    langToggle.addEventListener("click", () => {
+      currentLang = currentLang === "en" ? "zh" : "en";
+      render();
+    });
+
+    name.addEventListener("click", () => {
+      clickCount += 1;
+      if (clickCount >= clickThreshold) {
+        easterEgg.textContent = content[currentLang].egg;
+        easterEgg.classList.add("show");
+      }
+    });
+
+    render();
+
+    // Simple starfield
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+    let w = 0;
+    let h = 0;
+
+    function resizeCanvas() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      stars = Array.from({ length: Math.min(120, Math.floor(w / 12)) }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.7 + 0.3,
+        dx: (Math.random() - 0.5) * 0.15,
+        dy: Math.random() * 0.18 + 0.04
+      }));
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, w, h);
+      for (const s of stars) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.fill();
+
+        s.x += s.dx;
+        s.y += s.dy;
+
+        if (s.y > h + 2) {
+          s.y = -2;
+          s.x = Math.random() * w;
+        }
+        if (s.x > w + 2) s.x = -2;
+        if (s.x < -2) s.x = w + 2;
+      }
+      requestAnimationFrame(drawStars);
+    }
+
+    resizeCanvas();
+    drawStars();
+    window.addEventListener("resize", resizeCanvas);
+  </script>
 </body>
 </html>
